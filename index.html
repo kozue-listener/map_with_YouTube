@@ -1,0 +1,150 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="1894.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; color: #000000; -webkit-text-stroke: #000000}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; color: #000000; -webkit-text-stroke: #000000; min-height: 14.0px}
+    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Hiragino Mincho ProN'; color: #000000; -webkit-text-stroke: #000000}
+    span.s1 {font-kerning: none}
+    span.s2 {font: 12.0px 'Hiragino Mincho ProN'; font-kerning: none}
+    span.s3 {font: 12.0px Times; font-kerning: none}
+    span.s4 {font: 12.0px 'Lucida Grande'; font-kerning: none}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;html lang="ja"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;head&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;title&gt;</span><span class="s2">スポット動画マップ</span><span class="s1">&lt;/title&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;!-- Leaflet</span><span class="s2">（無料地図ライブラリ）の読み込み</span><span class="s1"> --&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;style&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>html, body {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>margin: 0;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>padding: 0;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>height: 100%;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>#map {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>width: 100%;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>height: 100%;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.popup-title {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>font-size: 15px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>font-weight: bold;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>margin-bottom: 6px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>color: #222;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.popup-memo {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>font-size: 13px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>color: #555;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.yt-btn {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>display: inline-block;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>background-color: #ff0000;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>color: #ffffff !important;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>text-decoration: none;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>font-weight: bold;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>font-size: 13px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>padding: 8px 14px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>border-radius: 6px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>text-align: center;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;body&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div id="map"&gt;&lt;/div&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;script&gt;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">    </span>// </span><span class="s4">▼</span><span class="s3"> </span><span class="s1">ここに</span><span class="s3">Google</span><span class="s1">スプレッドシートの「</span><span class="s3">CSV</span><span class="s1">公開</span><span class="s3">URL</span><span class="s1">」を貼り付ける（空のままなら下のサンプルデータが表示される）</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTav-CcCVMoWeSsMfn78pl5Q50fSGMs5FRfm3oihDC7X4jlPMPU5EI6r14ReIrmMU2dCecQtGHAFaj4/pub?output=csv";</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">    </span>// </span><span class="s1">サンプルデータ（スプレッドシート未設定時に表示される確認用ピン）</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const SAMPLE_SPOTS = [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>name: "</span><span class="s2">東京駅（サンプル）</span><span class="s1">",</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>lat: 35.681236,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>lng: 139.767125,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>youtube: "https://www.youtube.com/",</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">        </span>memo: "</span><span class="s1">スプレッドシートを連携すると自分のスポットに置き換わります</span><span class="s3">"</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>];</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">    </span>// </span><span class="s1">地図の初期化（初期表示：東京駅周辺）</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const map = L.map("map").setView([35.681236, 139.767125], 12);</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// OpenStreetMap</span><span class="s2">の地図タイルを読み込み</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>maxZoom: 19,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>attribution: '&amp;copy; &lt;a href="https://www.openstreetmap.org/copyright"&gt;OpenStreetMap&lt;/a&gt;'</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}).addTo(map);</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">    </span>// </span><span class="s1">ピンを地図に追加する関数</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function renderSpots(spots) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const bounds = [];</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>spots.forEach((spot) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>if (isNaN(spot.lat) || isNaN(spot.lng)) return;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const popupHtml = `</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;div class="popup-title"&gt;${escapeHtml(spot.name)}&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>${spot.memo ? `&lt;div class="popup-memo"&gt;${escapeHtml(spot.memo)}&lt;/div&gt;` : ""}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>${spot.youtube ? `&lt;a class="yt-btn" href="${escapeHtml(spot.youtube)}" target="_blank" rel="noopener noreferrer"&gt;</span><span class="s4">▶</span><span class="s1"> YouTube</span><span class="s2">で見る</span><span class="s1">&lt;/a&gt;` : ""}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>`;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>L.marker([spot.lat, spot.lng]).addTo(map).bindPopup(popupHtml);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>bounds.push([spot.lat, spot.lng]);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">      </span>// </span><span class="s1">ピンが複数ある場合は全体が収まるように自動ズーム</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (bounds.length &gt; 0) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// </span><span class="s2">簡易</span><span class="s1">CSV</span><span class="s2">パーサー</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function parseCSV(text) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const lines = text.trim().split(/\r?\n/);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (lines.length &lt; 2) return [];</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>return lines.slice(1).map((line) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const cols = line.split(",");</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>return {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>name: (cols[0] || "").trim(),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>lat: parseFloat((cols[1] || "").trim()),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>lng: parseFloat((cols[2] || "").trim()),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>youtube: (cols[3] || "").trim(),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>memo: (cols[4] || "").trim()</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>};</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function escapeHtml(str) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>return String(str)</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.replace(/&amp;/g, "&amp;amp;")</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.replace(/&lt;/g, "&amp;lt;")</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.replace(/&gt;/g, "&amp;gt;")</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.replace(/"/g, "&amp;quot;");</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">    </span>// </span><span class="s1">データ読み込み実行</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if (SHEET_CSV_URL) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>fetch(SHEET_CSV_URL)</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.then((res) =&gt; res.text())</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.then((csvText) =&gt; renderSpots(parseCSV(csvText)))</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.catch(() =&gt; renderSpots(SAMPLE_SPOTS));</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>} else {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>renderSpots(SAMPLE_SPOTS);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+</body>
+</html>
