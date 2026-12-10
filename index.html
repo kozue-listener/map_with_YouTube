@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>スポット動画マップ</title>
+  <title>梢さん紹介したスポット一覧</title>
   <!-- Leaflet（無料地図ライブラリ）の読み込み -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
@@ -17,6 +17,29 @@
       width: 100%;
       height: 100%;
     }
+
+    .custom-pin {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      line-height: 1;
+    }
+    .popup-category {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-bottom: 5px;
+    }
+    
     .popup-title {
       font-size: 15px;
       font-weight: bold;
@@ -49,6 +72,22 @@
     // ▼ ここにGoogleスプレッドシートの「CSV公開URL」を貼り付ける（空のままなら下のサンプルデータが表示される）
    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTav-CcCVMoWeSsMfn78pl5Q50fSGMs5FRfm3oihDC7X4jlPMPU5EI6r14ReIrmMU2dCecQtGHAFaj4/pub?output=csv";
 
+    // ▼ カテゴリーごとの「背景色」と「絵文字アイコン」の設定
+    // スプレッドシートのF列に書いた文字と一致するものが適用されます（自由に追加・変更可能）
+    const CATEGORY_STYLES = {
+      "グルメ": { color: "#e53935", emoji: "🍽️" },
+      "カフェ": { color: "#8d6e63", emoji: "☕" },
+      "観光":   { color: "#1e88e5", emoji: "📷" },
+//      "温泉":   { color: "#fb8c00", emoji: "♨️" },
+//      "宿泊":   { color: "#43a047", emoji: "🏨" },
+      "買い物": { color: "#8e24aa", emoji: "🛍️" }
+    };
+
+    // F列が空欄、または上記に当てはまらない場合のデフォルト見た目
+    const DEFAULT_STYLE = { color: "#546e7a", emoji: "📍" };
+
+
+    
     // サンプルデータ（スプレッドシート未設定時に表示される確認用ピン）
     const SAMPLE_SPOTS = [
       {
@@ -69,22 +108,53 @@
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
 
-    // ピンを地図に追加する関数
+  // カテゴリーに応じたスタイルを取得
+    function getCategoryStyle(category) {
+      const key = (category || "").trim();
+      return CATEGORY_STYLES[key] || DEFAULT_STYLE;
+    }
+
+    // 絵文字入りカスタムアイコンを生成
+    function createEmojiIcon(category) {
+      const style = getCategoryStyle(category);
+      return L.divIcon({
+        className: "",
+        html: `<div class="custom-pin" style="background-color: ${style.color};">${style.emoji}</div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -18]
+      });
+    }
+
+  // ピンを描画
     function renderSpots(spots) {
       const bounds = [];
       spots.forEach((spot) => {
         if (isNaN(spot.lat) || isNaN(spot.lng)) return;
 
+        const style = getCategoryStyle(spot.category);
+        const categoryBadge = spot.category
+          ? `<div class="popup-category" style="background-color: ${style.color};">${style.emoji} ${escapeHtml(spot.category)}</div>`
+          : "";
+
         const popupHtml = `
+          ${categoryBadge}
           <div class="popup-title">${escapeHtml(spot.name)}</div>
           ${spot.memo ? `<div class="popup-memo">${escapeHtml(spot.memo)}</div>` : ""}
           ${spot.youtube ? `<a class="yt-btn" href="${escapeHtml(spot.youtube)}" target="_blank" rel="noopener noreferrer">▶ YouTubeで見る</a>` : ""}
         `;
 
-        L.marker([spot.lat, spot.lng]).addTo(map).bindPopup(popupHtml);
+        L.marker([spot.lat, spot.lng], { icon: createEmojiIcon(spot.category) })
+          .addTo(map)
+          .bindPopup(popupHtml);
+
         bounds.push([spot.lat, spot.lng]);
       });
 
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      }
+    }
       // ピンが複数ある場合は全体が収まるように自動ズーム
       if (bounds.length > 0) {
         map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
