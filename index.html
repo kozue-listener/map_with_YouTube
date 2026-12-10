@@ -85,8 +85,6 @@
 
     // F列が空欄、または上記に当てはまらない場合のデフォルト見た目
     const DEFAULT_STYLE = { color: "#546e7a", emoji: "📍" };
-
-
     
     // サンプルデータ（スプレッドシート未設定時に表示される確認用ピン）
     const SAMPLE_SPOTS = [
@@ -151,10 +149,6 @@
         bounds.push([spot.lat, spot.lng]);
       });
 
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
-      }
-    }
       // ピンが複数ある場合は全体が収まるように自動ズーム
       if (bounds.length > 0) {
         map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
