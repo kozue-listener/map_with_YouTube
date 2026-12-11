@@ -82,7 +82,22 @@
     .yt-btn:hover {
       opacity: 0.88;
     }
-
+    
+    /* 右上ステータス表示 */
+    .status-badge {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1f2937;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      pointer-events: none;
+    }
+    
   </style>
 </head>
 <body>
@@ -95,6 +110,9 @@
     // 設定エリア：ここをご自身の環境に合わせて変更してください
     // =========================================================
 
+    // デバッグ用バージョン表記（コード更新時に手動で書き換える）
+    const APP_VERSION = "v1.2.4";
+    
     // Googleスプレッドシートを「ウェブに公開」して取得したCSV URL
     // 空文字 "" の場合は下の SAMPLE_SPOTS が表示されます
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTav-CcCVMoWeSsMfn78pl5Q50fSGMs5FRfm3oihDC7X4jlPMPU5EI6r14ReIrmMU2dCecQtGHAFaj4/pub?output=csv";
@@ -300,7 +318,7 @@
         }
       }
 
-      statusEl.textContent = `表示中: ${spots.length}件`;
+      statusEl.textContent = `バージョン: ${APP_VERSION}`;
     }
 
     // =========================================================
@@ -309,7 +327,7 @@
     async function init() {
       if (!SHEET_CSV_URL) {
         renderSpots(SAMPLE_SPOTS);
-        statusEl.textContent = `サンプル表示: ${SAMPLE_SPOTS.length}件`;
+        statusEl.textContent = `バージョン: ${APP_VERSION}`;
         return;
       }
 
