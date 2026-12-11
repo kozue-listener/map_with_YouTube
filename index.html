@@ -26,26 +26,24 @@
       box-shadow: none !important;
     }
     
-    /* 上部が丸く、下端が尖ったピン形状 */
+/* ピン全体の外枠（SVGを中央配置） */
     .custom-pin {
       position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-45deg);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
       user-select: none;
     }
-    
-    /* ピンを回転させた分、中の絵文字を元に戻して中央配置 */
+
+    /* ピン上部の丸い部分に入る絵文字 */
     .custom-pin-emoji {
-      transform: rotate(45deg);
+      position: absolute;
+      top: 7px; /* 丸いヘッドの中央に合うよう微調整 */
+      left: 50%;
+      transform: translateX(-50%);
       font-size: 18px;
       line-height: 1;
+      pointer-events: none;
     }
     
     .popup-category {
@@ -130,26 +128,36 @@
       return CATEGORY_STYLES[key] || DEFAULT_STYLE;
     }
 
-  // ピン型（上○・下▽）の先端を基準点にして絵文字アイコンを生成
+// 細長いピン型（上○・下▽）の先端を基準点にして絵文字アイコンを生成
     function createEmojiIcon(category) {
       const style = getCategoryStyle(category);
-      const pinSize = 38;
-      // -45度回転したときの外接サイズ（約 1.414 * pinSize）
-      const boxSize = Math.round(pinSize * 1.414);
-      const centerX = boxSize / 2;
+      const width = 36;  // ピンの横幅（お好みで 32〜40 程度）
+      const height = 52; // ピンの高さ（大きくするほど細長くなる：48〜60 程度）
+      const cx = width / 2;
+      const r = width / 2 - 2; // 上部丸み（枠線分を少し引く）
+
+      // 上が丸く、下へすっと細く伸びて先端(cx, height - 1.5)で尖るSVGパス
+      const svgPath = `
+        M ${cx} ${height - 1.5}
+        C ${cx - 4} ${height - 14}, ${cx - r} ${r + 6}, ${cx - r} ${r + 2}
+        A ${r} ${r} 0 1 1 ${cx + r} ${r + 2}
+        C ${cx + r} ${r + 6}, ${cx + 4} ${height - 14}, ${cx} ${height - 1.5}
+        Z
+      `;
 
       return L.divIcon({
         className: "",
         html: `
-          <div style="width: ${boxSize}px; height: ${boxSize}px; display: flex; align-items: center; justify-content: center;">
-            <div class="custom-pin" style="background-color: ${style.color}; width: ${pinSize}px; height: ${pinSize}px;">
-              <span class="custom-pin-emoji">${style.emoji}</span>
-            </div>
+          <div class="custom-pin" style="width: ${width}px; height: ${height}px;">
+            <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="overflow: visible; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35));">
+              <path d="${svgPath}" fill="${style.color}" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+            </svg>
+            <span class="custom-pin-emoji" style="top: ${Math.round(r - 7)}px; font-size: ${Math.round(width * 0.46)}px;">${style.emoji}</span>
           </div>
         `,
-        iconSize: [boxSize, boxSize],
-        iconAnchor: [centerX, boxSize - 2], // ピン下端の先端を緯度・経度に合わせる
-        popupAnchor: [0, -boxSize + 4]      // ピンの上側から吹き出しを出す
+        iconSize: [width, height],
+        iconAnchor: [cx, height],       // 一番下の先端を緯度・経度に合わせる
+        popupAnchor: [0, -height + 2]    // ピンの上端付近から吹き出しを出す
       });
     }
 
