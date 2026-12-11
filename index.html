@@ -29,8 +29,8 @@
     /* 上部が丸く、下端が尖ったピン形状 */
     .custom-pin {
       position: relative;
-      width: 32px;
-      height: 64px; /* 縦を少し長めにする例 */
+      width: 32px !important;
+      height: 64px !important; /* 縦を少し長めにする例 */
       border-radius: 50% 50% 50% 0;
       transform: rotate(-45deg);
       display: flex;
@@ -142,7 +142,7 @@
         className: "",
         html: `
           <div style="width: ${boxSize}px; height: ${boxSize}px; display: flex; align-items: center; justify-content: center;">
-            <div class="custom-pin" style="background-color: ${style.color}; width: ${pinSize}px; height: ${pinSize*1.5}px;">
+            <div class="custom-pin" style="background-color: ${style.color}; width: ${pinSize}px; height: ${pinSize}px;">
               <span class="custom-pin-emoji">${style.emoji}</span>
             </div>
           </div>
