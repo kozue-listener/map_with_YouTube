@@ -26,26 +26,34 @@
       box-shadow: none !important;
     }
     
-    /* 上部が丸く、下端が尖ったピン形状 */
-    .custom-pin {
+    /* ピンと絵文字をまとめる基準枠 */
+    .pin-wrapper {
       position: relative;
-      width: 32px !important;
-      height: 64px !important; /* 縦を少し長めにする例 */
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-45deg);
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    /* 回転（-45deg）してから縦に伸ばす本体 */
+    .custom-pin {
+      width: 36px;
+      height: 36px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg) scaleY(1.25);
       border: 2.5px solid #ffffff;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
       user-select: none;
     }
-    
-    /* ピンを回転させた分、中の絵文字を元に戻して中央配置 */
+
+    /* 絵文字は歪ませず、丸い頭の位置に重ねる */
     .custom-pin-emoji {
-      transform: rotate(45deg);
-      font-size: 18px;
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 17px;
       line-height: 1;
+      pointer-events: none;
     }
     
     .popup-category {
@@ -133,23 +141,21 @@
   // ピン型（上○・下▽）の先端を基準点にして絵文字アイコンを生成
     function createEmojiIcon(category) {
       const style = getCategoryStyle(category);
-      const pinSize = 38;
-      // -45度回転したときの外接サイズ（約 1.414 * pinSize）
-      const boxSize = Math.round(pinSize * 1.414);
-      const centerX = boxSize / 2;
+      const width = 44;
+      const height = 56;
+      const centerX = width / 2;
 
       return L.divIcon({
         className: "",
         html: `
-          <div style="width: ${boxSize}px; height: ${boxSize}px; display: flex; align-items: center; justify-content: center;">
-            <div class="custom-pin" style="background-color: ${style.color}; width: ${pinSize}px; height: ${pinSize}px;">
-              <span class="custom-pin-emoji">${style.emoji}</span>
-            </div>
+          <div class="pin-wrapper" style="width: ${width}px; height: ${height}px;">
+            <div class="custom-pin" style="background-color: ${style.color};"></div>
+            <span class="custom-pin-emoji">${style.emoji}</span>
           </div>
         `,
-        iconSize: [boxSize, boxSize],
-        iconAnchor: [centerX, boxSize - 2], // ピン下端の先端を緯度・経度に合わせる
-        popupAnchor: [0, -boxSize + 4]      // ピンの上側から吹き出しを出す
+        iconSize: [width, height],
+        iconAnchor: [centerX, height - 2],
+        popupAnchor: [0, -height + 4]
       });
     }
 
