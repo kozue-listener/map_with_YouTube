@@ -1,229 +1,348 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>梢さん紹介したスポット一覧</title>
-  <!-- Leaflet（無料地図ライブラリ）の読み込み -->
+  <title>梢さんが紹介したスポット</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background-color: #f4f6f8;
     }
+
     #map {
       width: 100%;
       height: 100%;
+      z-index: 1;
     }
 
-/* Leaflet標準のdivIconの四角い背景・枠線を消す */
+    /* LeafletのdivIconデフォルト枠を消す */
     .leaflet-div-icon {
-      background: transparent !important;
-      background-color: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-    }
-    
-    /* ピンと絵文字をまとめる基準枠 */
-    .pin-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: transparent;
+      border: none;
     }
 
-    /* 回転（-45deg）してから縦に伸ばす本体 */
-    .custom-pin {
-      width: 36px;
-      height: 36px;
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-45deg) scaleY(1.25);
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-      user-select: none;
+    /* ポップアップ内のスタイル */
+    .leaflet-popup-content {
+      margin: 12px 14px;
+      line-height: 1.5;
+      min-width: 190px;
+      max-width: 260px;
     }
 
-    /* 絵文字は歪ませず、丸い頭の位置に重ねる */
-    .custom-pin-emoji {
-      position: absolute;
-      top: 7px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 17px;
-      line-height: 1;
-      pointer-events: none;
-    }
-    
     .popup-category {
       display: inline-block;
+      color: #ffffff;
       font-size: 11px;
       font-weight: bold;
-      color: #ffffff;
       padding: 2px 8px;
-      border-radius: 10px;
-      margin-bottom: 5px;
+      border-radius: 999px;
+      margin-bottom: 6px;
     }
-    
+
     .popup-title {
       font-size: 15px;
       font-weight: bold;
+      color: #1f2937;
       margin-bottom: 6px;
-      color: #222;
+      word-break: break-word;
     }
+
     .popup-memo {
-      font-size: 13px;
-      color: #555;
+      font-size: 12px;
+      color: #4b5563;
       margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
+
     .yt-btn {
       display: inline-block;
       background-color: #ff0000;
       color: #ffffff !important;
       text-decoration: none;
+      font-size: 12px;
       font-weight: bold;
-      font-size: 13px;
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 6px;
       text-align: center;
+      transition: opacity 0.15s ease;
+    }
+
+    .yt-btn:hover {
+      opacity: 0.88;
+    }
+
+    /* 右上ステータス表示 */
+    .status-badge {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1f2937;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <div id="status" class="status-badge">読み込み中...</div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // ▼ ここにGoogleスプレッドシートの「CSV公開URL」を貼り付ける（空のままなら下のサンプルデータが表示される）
-   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTav-CcCVMoWeSsMfn78pl5Q50fSGMs5FRfm3oihDC7X4jlPMPU5EI6r14ReIrmMU2dCecQtGHAFaj4/pub?output=csv";
+    // =========================================================
+    // 設定エリア：ここをご自身の環境に合わせて変更してください
+    // =========================================================
 
-    // ▼ カテゴリーごとの「背景色」と「絵文字アイコン」の設定
-    // スプレッドシートのF列に書いた文字と一致するものが適用されます（自由に追加・変更可能）
-    const CATEGORY_STYLES = {
-      "グルメ": { color: "#e53935", emoji: "🍽️" },
-      "カフェ": { color: "#8d6e63", emoji: "☕" },
-      "観光":   { color: "#1e88e5", emoji: "📷" },
-//      "温泉":   { color: "#fb8c00", emoji: "♨️" },
-//      "宿泊":   { color: "#43a047", emoji: "🏨" },
-      "買い物": { color: "#8e24aa", emoji: "🛍️" }
+    // Googleスプレッドシートを「ウェブに公開」して取得したCSV URL
+    // 空文字 "" の場合は下の SAMPLE_SPOTS が表示されます
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTav-CcCVMoWeSsMfn78pl5Q50fSGMs5FRfm3oihDC7X4jlPMPU5EI6r14ReIrmMU2dCecQtGHAFaj4/pub?output=csv";
+
+    // 自作ピン画像の設定
+    // ※ GitHub にアップロードしたフォルダ名・ファイル名に合わせて書き換えてください
+    const ICON_CONFIG = {
+      width: 36,                 // 地図上での表示幅（px）
+      height: 52,                // 地図上での表示高さ（px）
+      defaultImage: "./icons/pin.png",
+      defaultColor: "#546e7a",
+      defaultEmoji: "📍",
+      categories: {
+        "グルメ": { image: "./icons/pin_gurume.png",  color: "#e53935", emoji: "🍽️" },
+        "カフェ": { image: "./icons/pin_cafe.png",  color: "#6d4c41", emoji: "☕" },
+        "観光":   { image: "./icons/pin_sight.png", color: "#1e88e5", emoji: "📷" },
+        "温泉":   { image: "./icons/pin_onsen.png", color: "#fb8c00", emoji: "♨️" }
+      }
     };
 
-    // F列が空欄、または上記に当てはまらない場合のデフォルト見た目
-    const DEFAULT_STYLE = { color: "#546e7a", emoji: "📍" };
-    
-    // サンプルデータ（スプレッドシート未設定時に表示される確認用ピン）
-    const SAMPLE_SPOTS = [
-      {
-        name: "東京駅（サンプル）",
-        lat: 35.681236,
-        lng: 139.767125,
-        youtube: "https://www.youtube.com/",
-        memo: "スプレッドシートを連携すると自分のスポットに置き換わります"
-      }
-    ];
+    // =========================================================
+    // 地図の初期化
+    // =========================================================
+    const map = L.map("map", {
+      center: [37.0015, 140.8615],
+      zoom: 14
+    });
 
-    // 地図の初期化（初期表示：茨城県庁周辺）
-    const map = L.map("map").setView([36.3419117, 140.44392], 12);
-
-    // OpenStreetMapの地図タイルを読み込み
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
-  // カテゴリーに応じたスタイルを取得
+    const statusEl = document.getElementById("status");
+    const markerLayer = L.layerGroup().addTo(map);
+
+    // =========================================================
+    // スタイル・アイコン生成
+    // =========================================================
     function getCategoryStyle(category) {
       const key = (category || "").trim();
-      return CATEGORY_STYLES[key] || DEFAULT_STYLE;
+      const matched = ICON_CONFIG.categories[key];
+      if (matched) {
+        return {
+          image: matched.image || ICON_CONFIG.defaultImage,
+          color: matched.color || ICON_CONFIG.defaultColor,
+          emoji: matched.emoji || ICON_CONFIG.defaultEmoji
+        };
+      }
+      return {
+        image: ICON_CONFIG.defaultImage,
+        color: ICON_CONFIG.defaultColor,
+        emoji: ICON_CONFIG.defaultEmoji
+      };
     }
 
-  // ピン型（上○・下▽）の先端を基準点にして絵文字アイコンを生成
-    function createEmojiIcon(category) {
+    // 自作画像を使い、下端（ピン先）を緯度・経度の基準点にするアイコンを生成
+    function createSpotIcon(category) {
       const style = getCategoryStyle(category);
-      const width = 44;
-      const height = 56;
-      const centerX = width / 2;
+      const w = ICON_CONFIG.width;
+      const h = ICON_CONFIG.height;
 
-      return L.divIcon({
-        className: "",
-        html: `
-          <div class="pin-wrapper" style="width: ${width}px; height: ${height}px;">
-            <div class="custom-pin" style="background-color: ${style.color};"></div>
-            <span class="custom-pin-emoji">${style.emoji}</span>
-          </div>
-        `,
-        iconSize: [width, height],
-        iconAnchor: [centerX, height - 2],
-        popupAnchor: [0, -height + 4]
+      return L.icon({
+        iconUrl: style.image,
+        iconSize: [w, h],
+        iconAnchor: [w / 2, h], // 画像の下端中央を緯度・経度に合わせる
+        popupAnchor: [0, -h + 2]  // ピン上端付近から吹き出しを出す
       });
     }
 
-  // ピンを描画
-    function renderSpots(spots) {
-      const bounds = [];
-      spots.forEach((spot) => {
-        if (isNaN(spot.lat) || isNaN(spot.lng)) return;
+    // =========================================================
+    // CSVパース（ダブルクォーテーション内のカンマ・改行に対応）
+    // =========================================================
+    function parseCSV(csvText) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
 
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          row.push(cell);
+          cell = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") {
+            i++;
+          }
+          row.push(cell);
+          if (row.some((v) => v.trim() !== "")) {
+            rows.push(row);
+          }
+          row = [];
+          cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        if (row.some((v) => v.trim() !== "")) {
+          rows.push(row);
+        }
+      }
+
+      if (rows.length === 0) return [];
+
+      // 1行目がヘッダー（例：名前 / Name / 緯度 / Lat）ならスキップ
+      const firstCell = (rows[0][0] || "").trim().toLowerCase();
+      const secondNum = Number((rows[0][1] || "").trim());
+      const startIndex = Number.isNaN(secondNum) && (firstCell === "name" || firstCell === "名前" || firstCell === "スポット名" || rows.length > 1)
+        ? 1
+        : 0;
+
+      const spots = [];
+      for (let i = startIndex; i < rows.length; i++) {
+        const cols = rows[i];
+        const name = (cols[0] || "").trim();
+        const lat = parseFloat((cols[1] || "").trim());
+        const lng = parseFloat((cols[2] || "").trim());
+        const youtube = (cols[3] || "").trim();
+        const memo = (cols[4] || "").trim();
+        const category = (cols[5] || "").trim();
+
+        if (!name || Number.isNaN(lat) || Number.isNaN(lng)) continue;
+
+        spots.push({ name, lat, lng, youtube, memo, category });
+      }
+      return spots;
+    }
+
+    // =========================================================
+    // HTMLエスケープとYouTube URL検証
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = (url || "").trim();
+      if (!trimmed) return "";
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch (_) {
+        return "";
+      }
+      return "";
+    }
+
+    // =========================================================
+    // ピンの描画
+    // =========================================================
+    function renderSpots(spots) {
+      markerLayer.clearLayers();
+      const bounds = [];
+
+      spots.forEach((spot) => {
         const style = getCategoryStyle(spot.category);
+        const safeYoutube = sanitizeUrl(spot.youtube);
+
         const categoryBadge = spot.category
-          ? `<div class="popup-category" style="background-color: ${style.color};">${style.emoji} ${escapeHtml(spot.category)}</div>`
+          ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(style.emoji)} ${escapeHtml(spot.category)}</div>`
           : "";
 
         const popupHtml = `
           ${categoryBadge}
           <div class="popup-title">${escapeHtml(spot.name)}</div>
           ${spot.memo ? `<div class="popup-memo">${escapeHtml(spot.memo)}</div>` : ""}
-          ${spot.youtube ? `<a class="yt-btn" href="${escapeHtml(spot.youtube)}" target="_blank" rel="noopener noreferrer">▶ YouTubeで見る</a>` : ""}
+          ${safeYoutube ? `<a class="yt-btn" href="${escapeHtml(safeYoutube)}" target="_blank" rel="noopener noreferrer">▶ YouTubeで見る</a>` : ""}
         `;
 
-        L.marker([spot.lat, spot.lng], { icon: createEmojiIcon(spot.category) })
-          .addTo(map)
-          .bindPopup(popupHtml);
+        const marker = L.marker([spot.lat, spot.lng], {
+          icon: createSpotIcon(spot.category)
+        }).bindPopup(popupHtml);
 
+        marker.addTo(markerLayer);
         bounds.push([spot.lat, spot.lng]);
       });
 
-      // ピンが複数ある場合は全体が収まるように自動ズーム
       if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+        if (bounds.length === 1) {
+          map.setView(bounds[0], 15);
+        } else {
+          map.fitBounds(bounds, { padding: [36, 36] });
+        }
+      }
+
+      statusEl.textContent = `表示中: ${spots.length}件`;
+    }
+
+    // =========================================================
+    // データ取得の実行
+    // =========================================================
+    async function init() {
+      if (!SHEET_CSV_URL) {
+        renderSpots(SAMPLE_SPOTS);
+        statusEl.textContent = `サンプル表示: ${SAMPLE_SPOTS.length}件`;
+        return;
+      }
+
+      try {
+        const response = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const csvText = await response.text();
+        const spots = parseCSV(csvText);
+        renderSpots(spots);
+      } catch (err) {
+        console.error("CSV読み込みエラー:", err);
+        renderSpots(SAMPLE_SPOTS);
+        statusEl.textContent = "読み込み失敗（サンプル表示中）";
       }
     }
 
-    // 簡易CSVパーサー
-    function parseCSV(text) {
-      const lines = text.trim().split(/\r?\n/);
-      if (lines.length < 2) return [];
-      return lines.slice(1).map((line) => {
-        const cols = line.split(",");
-        return {
-          name: (cols[0] || "").trim(),
-          lat: parseFloat((cols[1] || "").trim()),
-          lng: parseFloat((cols[2] || "").trim()),
-          youtube: (cols[3] || "").trim(),
-          memo: (cols[4] || "").trim(),
-          category: (cols[5] || "").trim()
-        };
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // データ読み込み実行
-    if (SHEET_CSV_URL) {
-      fetch(SHEET_CSV_URL)
-        .then((res) => res.text())
-        .then((csvText) => renderSpots(parseCSV(csvText)))
-        .catch(() => renderSpots(SAMPLE_SPOTS));
-    } else {
-      renderSpots(SAMPLE_SPOTS);
-    }
+    init();
   </script>
 </body>
 </html>
