@@ -83,20 +83,6 @@
       opacity: 0.88;
     }
 
-    /* 右上ステータス表示 */
-    .status-badge {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 1000;
-      background: rgba(255, 255, 255, 0.94);
-      color: #1f2937;
-      font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-      pointer-events: none;
-    }
   </style>
 </head>
 <body>
@@ -117,7 +103,7 @@
     // ※ GitHub にアップロードしたフォルダ名・ファイル名に合わせて書き換えてください
     const ICON_CONFIG = {
       width: 36,                 // 地図上での表示幅（px）
-      height: 52,                // 地図上での表示高さ（px）
+      height: 62,                // 地図上での表示高さ（px）
       defaultImage: "./icons/pin.png",
       defaultColor: "#546e7a",
       defaultEmoji: "📍",
@@ -133,8 +119,8 @@
     // 地図の初期化
     // =========================================================
     const map = L.map("map", {
-      center: [37.0015, 140.8615],
-      zoom: 14
+      center: [36.341004, 140.446590],
+      zoom: 10
     });
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
